@@ -21,12 +21,16 @@ function App() {
   }
 
   return (
-    <div style={{ padding: "40px" }}>
-      <h1>Clinician Dispatch Dashboard</h1>
+    <div className="min-h-screen flex items-center justify-center p-6">
+      <div className="w-full max-w-2xl space-y-6">
+        <h1 className="text-3xl font-bold text-center text-slate-800">
+          Clinician Dispatch Dashboard
+        </h1>
 
-      <PatientForm onSearch={handleSearch} />
+        <PatientForm onSearch={handleSearch} />
 
-      <ResultCard result={result} />
+        <ResultCard result={result} />
+      </div>
     </div>
   );
 }

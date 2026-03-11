@@ -7,12 +7,21 @@ interface Props {
 export default function ResultCard({ result }: Props) {
   if (!result) return null;
   return (
-    <div>
-      <h2>Best Clinician</h2>
+    <div className="bg-white shadow-md rounded-xl p-6">
+      <h2 className="text-xl font-semibold text-slate-700 mb-4">
+        Optimal Clinician
+      </h2>
 
-      <p>Name: {result.clinician.name}</p>
+      <div className="space-y-2">
+        <p className="text-lg">
+          <span className="font-medium">Name:</span> {result.clinician.name}
+        </p>
 
-      <p>Estimated Distance: {result.totalMiles} miles</p>
+        <p className="text-lg">
+          <span className="font-medium">Estimated Distance:</span>{" "}
+          {result.totalMiles} miles
+        </p>
+      </div>
     </div>
   );
 }
