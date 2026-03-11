@@ -1,35 +1,34 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
+import "./App.css";
+import type { DispatchResult } from "./types";
+import { findOptimalClinician } from "./services/dispatchService";
+import { clinicians } from "./data/clinicians";
+import { labs } from "./data/labs";
+import PatientForm from "./components/PatientForm";
+import ResultCard from "./components/ResultCard";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [result, setResult] = useState<DispatchResult | null>(null);
+
+  function handleSearch(address: string, labRequired: boolean) {
+    const bestResult = findOptimalClinician(
+      address,
+      labRequired,
+      clinicians,
+      labs,
+    );
+    setResult(bestResult);
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <div style={{ padding: "40px" }}>
+      <h1>Clinician Dispatch Dashboard</h1>
+
+      <PatientForm onSearch={handleSearch} />
+
+      <ResultCard result={result} />
+    </div>
+  );
 }
 
-export default App
+export default App;

@@ -8,7 +8,10 @@ export function findOptimalClinician(
 ): DispatchResult {
   let bestResult: DispatchResult | null = null;
   for (const clinician of clinicians) {
-    const clinicianToPatient = getDistanceInMilesUsingRandom();
+    const clinicianToPatient = getDistanceInMilesUsingRandom(
+      clinician.address,
+      patientAddress,
+    );
     if (!includeLab) {
       const total = 2 * clinicianToPatient;
       const result: DispatchResult = {
@@ -20,8 +23,14 @@ export function findOptimalClinician(
         bestResult = result;
     } else {
       for (const lab of labs) {
-        const patientToLab = getDistanceInMilesUsingRandom();
-        const labToClinician = getDistanceInMilesUsingRandom();
+        const patientToLab = getDistanceInMilesUsingRandom(
+          patientAddress,
+          lab.address,
+        );
+        const labToClinician = getDistanceInMilesUsingRandom(
+          lab.address,
+          clinician.address,
+        );
         const total = clinicianToPatient + patientToLab + labToClinician;
         const result: DispatchResult = {
           clinician,
