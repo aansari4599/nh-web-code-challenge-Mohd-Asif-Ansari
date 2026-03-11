@@ -1,4 +1,3 @@
-import { Clinician } from "./index";
 export type Address = string;
 
 export interface Clinician {
