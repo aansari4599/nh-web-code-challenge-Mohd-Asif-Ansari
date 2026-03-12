@@ -19,7 +19,7 @@ export default function ResultCard({ result }: Props) {
 
         <p className="text-lg">
           <span className="font-medium">Estimated Distance:</span>{" "}
-          {result.totalMiles} miles
+          {Number(result.totalMiles).toFixed(2)} miles
         </p>
       </div>
     </div>
