@@ -65,7 +65,7 @@ export default function PatientForm({ onSearch }: Props) {
           disabled={loading}
           className="h-4 w-4"
         />
-        {loading ? "Getting location..." : "Use my location"}
+        {loading ? "Getting location..." : "Use Current Location"}
       </label>
 
       <button
