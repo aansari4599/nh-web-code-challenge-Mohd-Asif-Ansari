@@ -3,13 +3,20 @@ export type Address = string;
 export interface Clinician {
   name: string;
   address: Address;
-  id?: string;
+  lat: number;
+  lng: number;
 }
 
 export interface Lab {
   name: string;
   address: Address;
-  id?: string;
+  lat: number;
+  lng: number;
+}
+
+export interface Coordinates {
+  lat: number;
+  lng: number;
 }
 
 export interface DispatchResult {

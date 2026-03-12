@@ -1,40 +1,45 @@
-import type { Clinician, DispatchResult, Lab } from "../types";
-import { getDistanceInMilesUsingRandom } from "./distanceService";
+import type { Clinician, Coordinates, DispatchResult, Lab } from "../types";
+import { getDistanceHaversine } from "./distanceService";
 export function findOptimalClinician(
-  patientAddress: string,
+  patientAddress: Coordinates,
   includeLab: boolean,
   clinicians: Clinician[],
   labs: Lab[],
 ): DispatchResult {
   let bestResult: DispatchResult | null = null;
   for (const clinician of clinicians) {
-    const clinicianToPatient = getDistanceInMilesUsingRandom(
-      clinician.address,
+    const clinicianAddress: Coordinates = {
+      lat: clinician.lat,
+      lng: clinician.lng,
+    };
+    const clinicianToPatient = getDistanceHaversine(
+      clinicianAddress,
       patientAddress,
     );
     if (!includeLab) {
-      const total = 2 * clinicianToPatient;
+      const totalMiles = 2 * clinicianToPatient;
       const result: DispatchResult = {
         clinician,
-        totalMiles: total,
+        totalMiles,
         breakdown: { clinicianToPatient },
       };
       if (!bestResult || result.totalMiles < bestResult.totalMiles)
         bestResult = result;
     } else {
       for (const lab of labs) {
-        const patientToLab = getDistanceInMilesUsingRandom(
-          patientAddress,
-          lab.address,
+        const labAddress: Coordinates = {
+          lat: lab.lat,
+          lng: lab.lng,
+        };
+        const patientToLab = getDistanceHaversine(patientAddress, labAddress);
+        const labToClinician = getDistanceHaversine(
+          labAddress,
+          clinicianAddress,
         );
-        const labToClinician = getDistanceInMilesUsingRandom(
-          lab.address,
-          clinician.address,
-        );
-        const total = clinicianToPatient + patientToLab + labToClinician;
+        const totalMiles = clinicianToPatient + patientToLab + labToClinician;
         const result: DispatchResult = {
           clinician,
-          totalMiles: total,
+          totalMiles,
           breakdown: {
             clinicianToPatient,
             patientToLab,

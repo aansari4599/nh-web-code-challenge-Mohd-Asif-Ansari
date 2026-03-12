@@ -6,13 +6,15 @@ import { clinicians } from "./data/clinicians";
 import { labs } from "./data/labs";
 import PatientForm from "./components/PatientForm";
 import ResultCard from "./components/ResultCard";
+import { geocodeAddress } from "./services/geocodeService";
 
 function App() {
   const [result, setResult] = useState<DispatchResult | null>(null);
 
-  function handleSearch(address: string, labRequired: boolean) {
+  async function handleSearch(address: string, labRequired: boolean) {
+    const patientCoords = await geocodeAddress(address);
     const bestResult = findOptimalClinician(
-      address,
+      patientCoords,
       labRequired,
       clinicians,
       labs,
@@ -26,9 +28,7 @@ function App() {
         <h1 className="text-3xl font-bold text-center text-slate-800">
           Clinician Dispatch Dashboard
         </h1>
-
         <PatientForm onSearch={handleSearch} />
-
         <ResultCard result={result} />
       </div>
     </div>
