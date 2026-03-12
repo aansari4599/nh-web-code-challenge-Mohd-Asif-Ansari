@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "./App.css";
-import type { DispatchResult } from "./types";
+import type { Coordinates, DispatchResult } from "./types";
 import { findOptimalClinician } from "./services/dispatchService";
 import { clinicians } from "./data/clinicians";
 import { labs } from "./data/labs";
@@ -11,8 +11,12 @@ import { geocodeAddress } from "./services/geocodeService";
 function App() {
   const [result, setResult] = useState<DispatchResult | null>(null);
 
-  async function handleSearch(address: string, labRequired: boolean) {
-    const patientCoords = await geocodeAddress(address);
+  async function handleSearch(
+    location: string | Coordinates,
+    labRequired: boolean,
+  ) {
+    const patientCoords =
+      typeof location === "string" ? await geocodeAddress(location) : location;
     const bestResult = findOptimalClinician(
       patientCoords,
       labRequired,

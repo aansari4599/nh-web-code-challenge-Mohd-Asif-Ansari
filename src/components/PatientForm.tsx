@@ -1,11 +1,27 @@
 import { useState } from "react";
+import useGeolocation from "../hooks/useGeolocation";
+import type { Coordinates } from "../types";
+
 interface Props {
-  onSearch: (address: string, labRequired: boolean) => void;
+  onSearch: (location: Coordinates | string, labRequired: boolean) => void;
 }
 
 export default function PatientForm({ onSearch }: Props) {
   const [address, setAddress] = useState("");
   const [labRequired, setLabRequired] = useState(false);
+  const [useCurrentLocation, setUseCurrentLocation] = useState(false);
+
+  const { location, loading, getLocation } = useGeolocation();
+  const locationValue =
+    location ? `${location.lat.toFixed(6)}, ${location.lng.toFixed(6)}` : "";
+  const inputValue = useCurrentLocation ? locationValue : address;
+
+  function handleLocationToggle(checked: boolean) {
+    setUseCurrentLocation(checked);
+    if (checked && !location) {
+      void getLocation();
+    }
+  }
 
   return (
     <div className="bg-white shadow-md rounded-xl p-6 space-y-4">
@@ -16,9 +32,17 @@ export default function PatientForm({ onSearch }: Props) {
 
         <input
           type="text"
-          placeholder="Enter patient address"
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
+          placeholder={
+            useCurrentLocation ?
+              "Fetching your location..."
+            : "Enter patient address"
+          }
+          value={inputValue}
+          onChange={(e) => {
+            setUseCurrentLocation(false);
+            setAddress(e.target.value);
+          }}
+          readOnly={useCurrentLocation}
           className="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
@@ -33,8 +57,25 @@ export default function PatientForm({ onSearch }: Props) {
         Lab Drop-off Required
       </label>
 
+      <label className="inline-flex items-center gap-2 text-slate-700">
+        <input
+          type="checkbox"
+          checked={useCurrentLocation}
+          onChange={(e) => handleLocationToggle(e.target.checked)}
+          disabled={loading}
+          className="h-4 w-4"
+        />
+        {loading ? "Getting location..." : "Use my location"}
+      </label>
+
       <button
-        onClick={() => onSearch(address, labRequired)}
+        onClick={() => {
+          if (useCurrentLocation && location) {
+            onSearch(location, labRequired);
+          } else {
+            onSearch(address, labRequired);
+          }
+        }}
         className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
         Find Optimal Clinician
       </button>
